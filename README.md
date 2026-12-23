@@ -21,7 +21,7 @@ npm test         # engine, lessons and every stored puzzle
 npm run build    # static site in dist/
 ```
 
-To publish on GitHub Pages, set Settings > Pages > Source to GitHub Actions, then run the "Publish site" workflow.
+To publish on GitHub Pages, set Settings > Pages > Source to GitHub Actions once. After that, every push to `main` publishes the site.
 
 ## How it works
 

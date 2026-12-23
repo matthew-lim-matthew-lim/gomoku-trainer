@@ -1,7 +1,10 @@
-# Publishes the site to GitHub Pages. Turn Pages on first (Settings > Pages > Source: GitHub Actions),
-# then run this from the Actions tab.
+# Publishes the site to GitHub Pages on every push to main.
+# Needs Pages turned on once: Settings > Pages > Source: GitHub Actions.
 name: Publish site
-on: workflow_dispatch
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: pages
 jobs:
@@ -12,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
-      - run: npm ci && npm run build
+      - run: npm ci && npm run build && npm test
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
       - id: deploy

@@ -4,8 +4,9 @@ import { Pos, moveKind } from '../engine/shapes';
 import { describe, lineText } from '../engine/analysis';
 import { ask } from '../engine/client';
 import { theme } from '../content/themes';
-import { Item, SHAPE_NAMES, ShapeName } from '../drills';
-import { record, removeOwn, useStore } from '../store';
+import { Item, SHAPE_NAMES, ShapeName, isSlow } from '../drills';
+import { dropFresh } from '../fresh';
+import { record, useStore } from '../store';
 import { Board, Mark } from './Board';
 
 type Tone = 'ask' | 'right' | 'wrong' | 'note';
@@ -15,6 +16,7 @@ export const fill = (s: string, p: Player) => s.replaceAll('{me}', colourName(p)
 
 export function question(item: Item): string {
   if (item.own) return item.own === 'win' ? `From your game. ${colourName(item.p)} has a forced win. Find it.` : `From your game. ${colourName(item.p)} to play. Avoid the forced loss.`;
+  if (item.blind) return `${colourName(item.p)} to play. Find the best move.`;
   return fill(theme(item.skill!).ask, item.p);
 }
 
@@ -32,14 +34,16 @@ export function Drill({ item, onDone, quick = false }: { item: Item; onDone: (ri
   const [picked, setPicked] = useState<number[]>([]);
   const [guess, setGuess] = useState<ShapeName | null>(null);
   const [failed, setFailed] = useState(false);
-  const reported = useRef(false), alive = useRef(true);
+  const began = useRef(Date.now()), reported = useRef(false), alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   const report = (right: boolean) => {
     if (reported.current) return;
     reported.current = true;
-    record(item.skill, item.mode === 'shape' ? null : item.id, right);
-    if (item.own && right) removeOwn(item.id);
+    if (!item.again) {
+      record(item.skill, item.mode === 'shape' ? null : item.id, right, Date.now(), { puzzle: item.r, slow: isSlow(item, Date.now() - began.current), keep: item.fresh });
+      if (item.fresh) dropFresh(item.id);
+    }
     onDone(right);
   };
   const win = (text: string, on: Cells, m: number | null, head = 'Correct') => {
@@ -144,7 +148,7 @@ export function Drill({ item, onDone, quick = false }: { item: Item; onDone: (ri
       <div className="side">
         <div className={`say ${say.tone}`} aria-live="polite">
           {say.tone === 'ask' && item.mode !== 'shape' && <span className={`turn p${me}`} aria-hidden />}
-          <div><h2>{say.head}</h2>{say.text && <p>{say.text}</p>}</div>
+          <div><h2>{say.head}</h2>{say.text && <p>{say.text}</p>}{item.blind && reported.current && <p className="fine">Skill: {theme(item.skill!).name}</p>}</div>
         </div>
         {item.mode === 'shape' && (
           <div className="choices">{SHAPE_NAMES.map((g) => (

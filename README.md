@@ -7,7 +7,12 @@ Learn Gomoku strategy one idea at a time, drill it, then use it in a game with a
 - **19 lessons** on threats, blocking, counter-fours, forks, winning with fours (VCF), winning with threats (VCT), initiative, shape, planning, openings and rule sets. Most have positions to solve.
 - **Opening explorer** with the 26 traditional opening patterns.
 - **12 drill skills** with 329 positions, plus a shape quiz. Attack drills are played out against the toughest defence, and wrong defences show how they lose. Missed drills come back after 1, 3, 7, 16 and 35 days.
-- **Daily mix**, a **three-minute sprint**, and **My mistakes**, which collects positions from your own games.
+- **A level from 1 to 10 for each skill.** Right answers raise it, slow ones by less, and drills are picked around it.
+- **New positions made on your device** while you practise. Each one is solved before it is shown, by the same check as the built-in ones.
+- **No hints**: attack and defence mixed, without being told what to look for.
+- **Daily mix**: what is due for review, then the skills that need work most, counting mistakes in your games. The last few come without hints.
+- **My mistakes** collects positions from your own games and keeps each until you solve it three times, days apart.
+- **Three-minute sprint** for speed.
 - **Free play** against four levels, or both sides yourself. Each move is rated Brilliant, Best, Good, Forced, Inaccuracy, Mistake, Missed win or Blunder, with the best move and the reason. You can take moves back, ask for a hint, and step through the game afterwards.
 
 Rules are freestyle on 15 by 15: five or more in a row wins.
@@ -31,6 +36,9 @@ To publish on GitHub Pages, set Settings > Pages > Source to GitHub Actions once
 | `src/engine/solver.ts` | Searches for forced wins with fours, and with fours and threes |
 | `src/engine/analysis.ts` | Ranks moves, plays the computer's side and writes the coach's critique |
 | `src/engine/puzzles.ts` | Decides which skill a position trains and what the right answers are |
+| `src/engine/generate.ts` | Plays the engine against itself to find new positions |
+| `src/drills.ts` | Rates positions and builds practice sets |
+| `src/fresh.ts` | Keeps a stock of new positions, made in the background |
 | `src/content/` | Lessons, openings, skills and puzzles |
 | `src/ui/` | The screens |
 

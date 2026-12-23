@@ -4,9 +4,8 @@
  * Run several seeds, then merge with scripts/merge-puzzles.ts.
  */
 import { writeFileSync } from 'node:fs';
-import { Player, emptyBoard, other, winningLine } from '../src/engine/board';
-import { Level, chooseMove } from '../src/engine/analysis';
-import { Theme, classify } from '../src/engine/puzzles';
+import { mineGame } from '../src/engine/generate';
+import type { Theme } from '../src/engine/puzzles';
 
 const args = process.argv.slice(2).filter((a) => a !== '--');
 const [seed, seconds, out] = [Number(args[0] ?? 1), Number(args[1] ?? 50), args[2] ?? '/tmp/puzzles.json'];
@@ -20,27 +19,9 @@ const got: Record<string, object[]> = {};
 const end = Date.now() + seconds * 1000;
 
 while (Date.now() < end) {
-  const b = emptyBoard();
-  let p: Player = 1;
-  const levels: [Level, Level] = rnd() < 0.5 ? [2, 2] : rnd() < 0.5 ? [3, 2] : [2, 3];
-  const used = new Set<Theme>();
-  for (let n = 0; n < 46 && Date.now() < end; n++) {
-    if (n >= 6) {
-      const want = new Set((Object.keys(TARGET) as Theme[]).filter((t) => !used.has(t) && (got[t]?.length ?? 0) < TARGET[t]));
-      if (!want.size) break;
-      for (const f of classify(b, p, want)) {
-        used.add(f.theme);
-        (got[f.theme] ??= []).push({
-          t: f.theme, p, n: f.length, s: f.solutions,
-          b: [...b.keys()].filter((i) => b[i] === 1), w: [...b.keys()].filter((i) => b[i] === 2),
-        });
-      }
-    }
-    const m = chooseMove(b, p, levels[p - 1], rnd);
-    b[m] = p;
-    if (winningLine(b, m)) break;
-    p = other(p);
-  }
+  const want = (Object.keys(TARGET) as Theme[]).filter((t) => (got[t]?.length ?? 0) < TARGET[t]);
+  if (!want.length) break;
+  for (const r of mineGame(want, rnd, () => Date.now() >= end)) (got[r.t] ??= []).push(r);
 }
 writeFileSync(out, JSON.stringify(Object.values(got).flat()));
 console.log(seed, Object.entries(got).map(([k, v]) => `${k} ${v.length}`).join(', '));

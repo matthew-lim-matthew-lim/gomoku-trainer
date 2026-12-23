@@ -18,4 +18,6 @@ export const THEMES: ThemeInfo[] = [
   { id: 'vcf', name: 'Win with fours', group: 'Attack', ask: '{me} to play and win with a run of fours.', about: 'Every move is a four, so every reply is forced. Play it out.', lesson: 'vcf' },
   { id: 'vct', name: 'Win with threats', group: 'Attack', ask: '{me} to play and win by force. You will need open threes as well as fours.', about: 'Mix threes and fours and check every defence.', lesson: 'vct' },
 ];
+/** Skills that work as a bare "find the best move", with no clue about what to look for. */
+export const NO_HINT: Skill[] = ['five', 'openfour', 'fork', 'vcf', 'vct', 'block', 'hold', 'counter', 'defend'];
 export const theme = (id: string) => THEMES.find((t) => t.id === id)!;

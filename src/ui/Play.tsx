@@ -107,7 +107,9 @@ function Game({ game, settings, onNew }: { game: SavedGame; settings: ReturnType
     save({ ratings: { ...g.ratings, [k]: c.rating } });
     if (c.rating === 'blunder' || c.rating === 'miss') {
       const b = boardFromMoves(g.moves.slice(0, k)), of = (p: Player) => [...b.keys()].filter((i) => b[i] === p);
-      addOwn({ b: of(1), w: of(2), p: c.player, goal: c.bestLine.length ? 'win' : 'hold', s: [c.best] });
+      const goal = c.bestLine.length ? 'win' : 'hold';
+      ask('skillOf', b, c.player, goal, c.best).catch(() => undefined)
+        .then((skill) => addOwn({ b: of(1), w: of(2), p: c.player, goal, s: [c.best], skill }));
     }
   };
 

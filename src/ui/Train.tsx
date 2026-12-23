@@ -1,16 +1,18 @@
 import { useMemo, useState } from 'react';
-import { THEMES } from '../content/themes';
+import { Skill, THEMES } from '../content/themes';
 import { LESSONS } from '../content/lessons';
 import { boardFrom, parseCoord } from '../engine/board';
 import { dueCount, weakest } from '../drills';
-import { Store, resetProgress, streak, strength, update, useStore } from '../store';
+import { useFresh } from '../fresh';
+import { Store, resetProgress, levelOf, ownDue, ratingOf, streak, update, useStore } from '../store';
 import { Board } from './Board';
 
 const HERO = boardFrom('G8 H8 I8 J9 J10 G6 H10', 'F8 H9 I6 G10 I10 K11');
 
-export function Strength({ s, id }: { s: Store; id: (typeof THEMES)[number]['id'] }) {
-  const v = strength(s, id);
-  return <span className="meter" role="img" aria-label={v === null ? 'Not enough practice yet' : `${Math.round(v * 100)} percent right lately`}><i style={{ width: `${Math.round((v ?? 0) * 100)}%` }} /></span>;
+export function Strength({ s, id }: { s: Store; id: Skill }) {
+  if (!s.skills[id]?.seen) return <span className="lvl">New</span>;
+  const level = levelOf(ratingOf(s, id));
+  return <span className="lvl">Level {level}<span className="meter" aria-hidden><i style={{ width: `${level * 10}%` }} /></span></span>;
 }
 
 export function Train() {
@@ -30,7 +32,7 @@ export function Train() {
           <p className="fine">Ten drills{due ? `, including ${due > 5 ? 5 : due} to review` : ''}. {run ? `${run} ${run > 1 ? 'days' : 'day'} in a row.` : ''}</p>
           <div className="links">
             {next && <a href={`#learn-${next.id}`}><b>{next.title}</b><small>{done ? 'Next lesson' : 'First lesson'}</small></a>}
-            <a href={`#drill-${weak.id}`}><b>{weak.name}</b><small>{strength(s, weak.id) === null ? 'Skill to try next' : 'Your weakest skill'}</small></a>
+            <a href={`#drill-${weak.id}`}><b>{weak.name}</b><small>{!s.skills[weak.id]?.seen ? 'Skill to try next' : s.mine.some((m) => m.skill === weak.id) ? 'Needs work, going by your drills and games' : 'The skill that needs work most'}</small></a>
             <a href="#play"><b>{s.game && !s.game.over ? 'Continue your game' : 'Free play'}</b><small>With a rating for every move</small></a>
           </div>
         </div>
@@ -60,16 +62,18 @@ function SkillList({ s }: { s: Store }) {
 }
 
 export function Drills() {
-  const s = useStore();
+  const s = useStore(), fresh = useFresh().length, own = ownDue(s).length;
   return (
     <section className="page">
       <h1>Drills</h1>
-      <p className="lead">Pick a skill to work on. Drills get harder as you improve, and anything you miss comes back later.</p>
+      <p className="lead">Pick a skill to work on. Each skill has its own level from 1 to 10, and drills follow it. Anything you miss comes back later.</p>
       <div className="cards">
         <a href="#drill-daily"><b>Today’s mix</b><small>Ten drills chosen for you</small></a>
+        <a href="#drill-nohints"><b>No hints</b><small>Attack or defend? You work it out, as in a real game</small></a>
         <a href="#drill-sprint"><b>Three-minute sprint</b><small>{s.sprint ? `Your best is ${s.sprint}` : 'Speed and pattern sight'}</small></a>
-        <a href="#drill-mine"><b>My mistakes</b><small>{s.mine.length ? `${s.mine.length} from your own games` : 'Collected from your games'}</small></a>
+        <a href="#drill-mine"><b>My mistakes</b><small>{s.mine.length ? `${s.mine.length} from your own games${own ? `, ${own} due now` : ''}` : 'Collected from your games'}</small></a>
       </div>
+      <p className="fine">{fresh ? `${fresh} new positions ready. ` : ''}More are made on your device while you practise.</p>
       <SkillList s={s} />
     </section>
   );

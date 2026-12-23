@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { theme } from './content/themes';
-import { dailySet, ownItem, practiceSet, shuffle, sprintSet } from './drills';
+import { dailySet, mistakeSet, noHintSet, practiceSet, sprintSet } from './drills';
+import { makeFresh } from './fresh';
 import { useRoute } from './nav';
 import { getStore } from './store';
 import { LessonView, Learn, Openings } from './ui/Learn';
@@ -20,7 +21,8 @@ function Screen({ at }: { at: string }) {
   if (at === 'play') return <Play />;
   if (head === 'drill') {
     if (id === 'daily') return <Session key={id} title="Today’s mix" make={() => dailySet(getStore())} back={toDrills} />;
-    if (id === 'mine') return <Session key={id} title="My mistakes" make={() => shuffle(getStore().mine).slice(0, 10).map(ownItem)} back={toDrills} />;
+    if (id === 'mine') return <Session key={id} title="My mistakes" make={() => mistakeSet(getStore())} back={toDrills} />;
+    if (id === 'nohints') return <Session key={id} title="No hints" make={() => noHintSet(getStore())} back={toDrills} />;
     if (id === 'sprint') return <Sprint make={sprintSet} back={toDrills} />;
     const t = theme(id);
     if (t) return <Session key={id} title={t.name} make={() => practiceSet(getStore(), t.id)} back={toDrills} />;
@@ -32,6 +34,8 @@ export function App() {
   const at = useRoute();
   useEffect(() => { scrollTo(0, 0); }, [at]);
   const tab = at.startsWith('learn') || at === 'openings' ? 'learn' : at.startsWith('drill') ? 'drills' : at === 'play' ? 'play' : 'train';
+  // New positions are made while practising, never during a game, where the engine needs the processor.
+  useEffect(() => { makeFresh(tab === 'drills' || tab === 'train'); }, [tab]);
   return (
     <>
       <main><Screen at={at} /></main>

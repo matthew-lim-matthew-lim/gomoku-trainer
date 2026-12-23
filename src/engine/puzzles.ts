@@ -33,6 +33,21 @@ export function winningMoves(b: Board, p: Player): number[] {
 
 const FORKS: MoveKind[] = ['double four', 'four-three', 'double three'];
 
+/** The skill a position from a real game calls for. Looser than classify: it always gives an answer. */
+export function skillOf(b: Board, p: Player, goal: 'win' | 'hold', best: number): Theme {
+  if (goal === 'win') {
+    const kind = moveKind(b, best, p);
+    if (kind === 'five') return 'five';
+    if (kind === 'open four') return 'openfour';
+    if (FORKS.includes(kind)) return 'fork';
+    return findVCF(b, p) ? 'vcf' : 'vct';
+  }
+  if (winningPoints(b, other(p)).length) return 'block';
+  const held = holdingReplies(b, other(p));
+  if (!held.threat) return 'defend';
+  return moveKind(b, best, p) === 'four' ? 'counter' : 'hold';
+}
+
 /** Which training themes does this position (p to move) serve, and what are the answers? */
 export function classify(b: Board, p: Player, want: ReadonlySet<Theme>): Found[] {
   const q = other(p), out: Found[] = [], pos = new Pos(b);
